@@ -7,12 +7,14 @@ plugins {
     id("java-library")
     id("maven-publish")
     id("jacoco")
-    id("com.github.spotbugs") version "6.1.+"
-    id("org.jreleaser") version "1.19.0"
+    id("com.github.spotbugs") version "6.2.+"
+    id("org.jreleaser") version "1.20.0"
+    id("com.github.ben-manes.versions") version "0.52.0"
 }
 
 group = "software.amazon.dsql"
 version = "1.0.0"
+val mockitoAgent = configurations.create("mockitoAgent")
 
 repositories {
     mavenCentral()
@@ -20,22 +22,21 @@ repositories {
 
 dependencies {
     // AWS SDK for Aurora DSQL
-    implementation("software.amazon.awssdk:dsql:2.31.32")
+    implementation("software.amazon.awssdk:dsql:2.33.2")
 
     // PostgreSQL JDBC Driver - core dependency for Aurora DSQL connector
     implementation("org.postgresql:postgresql:42.7.7")
 
     // Annotation dependencies for @Nullable, @Nonnull, etc.
-    implementation("javax.annotation:javax.annotation-api:1.3.2")
-    implementation("com.github.spotbugs:spotbugs-annotations:4.7.3")
+    compileOnly("javax.annotation:javax.annotation-api:1.3.2")
+    implementation("com.github.spotbugs:spotbugs-annotations:4.9.4")
 
     // Test dependencies
     testImplementation("org.junit.jupiter:junit-jupiter-api:5.9.2")
-    testImplementation("org.junit.jupiter:junit-jupiter-engine:5.9.2")
-    testImplementation("software.amazon.awssdk:regions:2.31.32")
-    testImplementation("software.amazon.awssdk:aws-core:2.31.32")
-    testImplementation("org.junit.jupiter:junit-jupiter:5.9.2")
-    testImplementation("org.mockito:mockito-junit-jupiter:5.1.1")
+    testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:5.9.2")
+    testImplementation("software.amazon.awssdk:regions:2.33.2")
+    testImplementation("org.mockito:mockito-junit-jupiter:5.19.0")
+    mockitoAgent("org.mockito:mockito-core:5.19.0") { isTransitive = false }
 
     // Runtime dependencies
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
@@ -43,8 +44,13 @@ dependencies {
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(17)
+        languageVersion = JavaLanguageVersion.of(21)
     }
+
+    // Add target compatibility for Java 11
+    targetCompatibility = JavaVersion.VERSION_11
+    sourceCompatibility = JavaVersion.VERSION_11
+
     withJavadocJar()
     withSourcesJar()
 }
@@ -82,6 +88,9 @@ tasks.named<Test>("test") {
     // Set test timeout
     systemProperty("junit.jupiter.execution.timeout.default", "5m")
     systemProperty("junit.jupiter.execution.timeout.testable.method.default", "2m")
+
+    jvmArgs("-javaagent:${mockitoAgent.singleFile}")
+    jvmArgs("-XX:+EnableDynamicAgentLoading")
 }
 
 // Task specifically for integration tests

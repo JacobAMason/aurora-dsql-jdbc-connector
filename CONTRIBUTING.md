@@ -40,7 +40,7 @@ GitHub provides additional document on [forking a repository](https://help.githu
 
 ### Prerequisites
 
-* Java 17 or higher
+* Java 21 or higher
 * Gradle 8.13 or higher (included via Gradle connector)
 * Git
 
@@ -85,8 +85,12 @@ Integration tests require a real Aurora DSQL cluster and AWS credentials:
 
 ```bash
 # Set required environment variables
-export AURORA_DSQL_ENDPOINT=your-cluster-endpoint.dsql.us-east-1.on.aws
-export AWS_REGION=us-east-1
+export CLUSTER_ENDPOINT=your-cluster-endpoint.dsql.us-east-1.on.aws
+export REGION=us-east-1
+export RUN_INTEGRATION=TRUE
+
+# Optional: Set custom user (defaults to 'admin')
+export CLUSTER_USER=your-username
 
 # Run integration tests
 ./gradlew test --tests "*IntegrationTest"

@@ -1,4 +1,5 @@
 .idea/
+/bin
 /build
 /buildSrc/build/
 .DS_Store
